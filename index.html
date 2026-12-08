@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173932" />
+    <title>Shrine Timelines · Linking Lost Jazz Shrines</title>
+    <meta
+      name="description"
+      content="Timelines of Brooklyn's lost jazz shrines: who played, who ran them and how the press advertised them, drawn live from the Semantic Lab wikibase."
+    />
+    <link rel="icon" href="assets/record.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <h1>
+        <a class="brand" href="./"
+          ><img src="assets/lljs-icon.png" alt="" /><span>Linking Lost Jazz Shrines</span></a
+        >
+      </h1>
+      <nav aria-label="Main">
+        <label class="find">
+          <span class="sr">Find a shrine</span>
+          <input id="find" type="search" list="shrineNames" placeholder="Find a shrine…" autocomplete="off" />
+          <datalist id="shrineNames"></datalist>
+        </label>
+        <button id="aboutButton" type="button">About</button>
+      </nav>
+    </header>
+
+    <section class="street" id="street" aria-label="Shrines">
+      <button class="step prev" id="prev" type="button" aria-label="Previous shrine">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+      </button>
+      <div class="strip" id="strip" role="listbox" aria-label="Choose a shrine" tabindex="0">
+        <p class="strip-status" id="stripStatus" role="status">Loading the shrines…</p>
+      </div>
+      <button class="step next" id="next" type="button" aria-label="Next shrine">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+      </button>
+    </section>
+
+    <main id="detail" aria-live="polite"></main>
+
+    <footer>
+      <span>Data: <a href="https://base.semlab.io/wiki/Item:Q18807" target="_blank" rel="noreferrer">Semantic Lab wikibase</a>, <span id="dataNote">queried with SPARQL</span></span>
+      <span>Oral histories and newspaper research · Linking Lost Jazz Shrines</span>
+    </footer>
+
+    <dialog id="lightbox" aria-label="Advertisement">
+      <button class="lb-close" id="lbClose" type="button" aria-label="Close">×</button>
+      <button class="lb-step lb-prev" id="lbPrev" type="button" aria-label="Previous">‹</button>
+      <figure>
+        <img id="lbImg" alt="" />
+        <figcaption id="lbCap"></figcaption>
+      </figure>
+      <button class="lb-step lb-next" id="lbNext" type="button" aria-label="Next">›</button>
+    </dialog>
+
+    <dialog id="about">
+      <button class="lb-close" id="closeAbout" type="button" aria-label="Close about">×</button>
+      <small>LINKED JAZZ</small>
+      <h2>About the shrine timelines</h2>
+      <p>
+        Each building in the row at the top is a place named in the Linking Lost Jazz Shrines oral histories. Choose one
+        to see what the project knows about it, in order of time: who played there, what was staged, when it opened and
+        closed. Dated entries come mostly from newspaper notices and advertisements; the oral histories add the people
+        who remember playing or going there.
+      </p>
+      <p>
+        Places that were the same room under different names, such as the Coronet and the Blue Coronet, are shown as one
+        building. Below each timeline are the people who owned, ran and worked at the place, and the advertisements
+        found for it in the press.
+      </p>
+      <p>
+        Nothing here is stored in the page. Every view is a set of SPARQL queries against the
+        <a href="https://base.semlab.io" target="_blank" rel="noreferrer">Semantic Lab wikibase</a>, so it shows the
+        data as it stands today. Each entry links to the wikibase items and to the source it rests on. Text and images
+        of the advertisements are shown as printed; article texts are summarised in the wikibase and not reproduced.
+      </p>
+    </dialog>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
