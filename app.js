@@ -341,7 +341,7 @@ function nameList(model, items, limit = 8) {
   const sorted = [...items].sort((a, b) => (model.ent.get(a.id)?.label || "").localeCompare(model.ent.get(b.id)?.label || ""));
   const html = sorted.map((it) => `<span class="n">${nameLink(model, it.id, it.roles)}</span>`);
   if (html.length <= limit + 1) return html.join("");
-  return html.slice(0, limit).join("") + `<details class="more"><summary>and ${html.length - limit} more</summary>${html.slice(limit).join("")}</details>`;
+  return html.slice(0, limit).join("") + `<span class="more"><button type="button" class="showmore">and ${html.length - limit} more</button><span class="rest" hidden>${html.slice(limit).join("")}</span></span>`;
 }
 
 function sourceLine(model, sources, limit = 2) {
@@ -354,7 +354,7 @@ function sourceLine(model, sources, limit = 2) {
   list = list.filter((x) => !said.has(text(x.d)) && said.add(text(x.d)));
   const one = ({ r, d }) => `<a href="${itemUrl(r.block)}" target="_blank" rel="noreferrer" title="${esc(d.label)}">${esc(text(d))}</a>`;
   const rest = list.length - limit;
-  return `<p class="src">${list.slice(0, limit).map(one).join("")}${rest > 0 ? `<details class="more"><summary>+${rest} more</summary>${list.slice(limit).map(one).join("")}</details>` : ""}</p>`;
+  return `<div class="src">${list.slice(0, limit).map(one).join("")}${rest > 0 ? `<span class="more"><button type="button" class="showmore">+${rest} more</button><span class="rest" hidden>${list.slice(limit).map(one).join("")}</span></span>` : ""}</div>`;
 }
 
 function entryHTML(model, en) {
@@ -366,7 +366,13 @@ function entryHTML(model, en) {
   const several = model.group.members.length > 1;
 
   if (en.kind === "opened" || en.kind === "closed") {
-    body = `<h4>${esc(several ? `${model.ent.get(en.shrine)?.label || model.group.label} ${k.label.toLowerCase()}` : k.label)}</h4>`;
+    const docs = [...en.sources.values()].map((r) => model.docs.get(r.doc)).filter(Boolean);
+    const memory = docs.length > 0 && docs.every((d) => d.interviewee);
+    const name = several ? `${model.ent.get(en.shrine)?.label || model.group.label} ` : "";
+    const text = memory
+      ? `${name}${name ? "remembered" : "Remembered"} as ${en.kind === "opened" ? "open from about this time" : "open until about this time"}`
+      : `${name}${name ? k.label.toLowerCase() : k.label}`;
+    body = `<h4>${esc(text)}</h4>${memory ? `<p class="desc">A recollection in an oral history, not a recorded ${en.kind === "opened" ? "opening" : "closing"} date.</p>` : ""}`;
   } else if (en.event) {
     const e = model.ent.get(en.event);
     const cls = e ? [...e.classes].filter((c) => !/shrine/i.test(c))[0] : "";
@@ -374,7 +380,7 @@ function entryHTML(model, en) {
     if (e?.img) faces.push(`<button class="clip" type="button" data-img="${esc(e.img)}" data-cap="${esc(e.label)}"><img src="${esc(e.img)}" alt="" loading="lazy" /></button>`);
     if (e?.desc) body += `<p class="desc">${esc(e.desc)}</p>`;
     for (const [head, ids] of model.events.get(en.event)?.links || []) {
-      body += `<p class="with"><span class="lbl">${head}</span> ${nameList(model, [...ids].map((id) => ({ id })), 10)}</p>`;
+      body += `<div class="with"><span class="lbl">${head}</span> ${nameList(model, [...ids].map((id) => ({ id })), 10)}</div>`;
       for (const id of ids) { const a = avatar(model.ent.get(id)); if (a && faces.length < 4) faces.push(a); }
     }
   } else {
@@ -639,6 +645,12 @@ function wire() {
     if (clip) {
       const i = state.gallery.findIndex((g) => g.block === clip.dataset.block);
       return i >= 0 ? openLightbox(i) : openLightbox(0, { img: clip.dataset.img || clip.querySelector("img").src, title: clip.dataset.cap || "", cap: "" });
+    }
+    const show = e.target.closest(".showmore");
+    if (show) {
+      show.nextElementSibling.hidden = false;
+      show.remove();
+      return layout();
     }
     const more = e.target.closest("[data-unfold]");
     if (more) {
