@@ -37,7 +37,9 @@ async function sparql(query, endpoint = ENDPOINT) {
 // The build step (build.mjs) saves the answers to the same queries under data/. Use them when they are there.
 async function saved(path) {
   try {
-    const res = await fetch(path);
+    // "no-cache" makes the browser check with the server each time (a cheap "not modified" answer when
+    // nothing changed), so a rebuilt snapshot shows at once instead of after the host's ten-minute cache.
+    const res = await fetch(path, { cache: "no-cache" });
     return res.ok ? await res.json() : null;
   } catch {
     return null;
